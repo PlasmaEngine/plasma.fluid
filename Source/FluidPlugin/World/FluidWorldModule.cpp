@@ -9,9 +9,9 @@
 #include <Foundation/Utilities/Stats.h>
 #include <RendererCore/Components/CameraComponent.h>
 #include <RendererCore/Debug/DebugRenderer.h>
-#include <RendererCore/Lights/WeatherComponent.h>
 #include <RendererCore/Pipeline/View.h>
 #include <RendererCore/RenderWorld/RenderWorld.h>
+#include <RendererCore/Weather/WeatherWorldModule.h>
 
 #include <FluidPlugin/Components/FluidColliderComponent.h>
 #include <FluidPlugin/Components/FluidEmitterComponent.h>
@@ -342,17 +342,14 @@ void plFluidWorldModule::UpdateVolumes(const plWorldModule::UpdateContext& conte
 
   const plWindWorldModuleInterface* pWind = GetWorld()->GetModuleReadOnly<plWindWorldModuleInterface>();
 
-  // The weather singleton is optional; without one every volume sees no precipitation.
-  const plWeatherComponent* pWeather = nullptr;
-  if (plWeatherComponentManager* pWeatherManager = GetWorld()->GetOrCreateComponentManager<plWeatherComponentManager>())
-  {
-    pWeather = pWeatherManager->GetSingletonComponent();
-  }
-
+  // The global rain of the weather world module (driven by the time-of-day controller); without weather every volume
+  // sees no precipitation.
   float fPrecipitation = 0.0f;
-  if (pWeather != nullptr && pWeather->IsActiveAndInitialized())
+  if (const plWeatherWorldModule* pWeather = GetWorld()->GetModuleReadOnly<plWeatherWorldModule>())
   {
-    fPrecipitation = plMath::Clamp(pWeather->GetRainIntensity() * pWeather->GetPrecipitationMultiplier(), 0.0f, 1.0f);
+    plWeatherState state;
+    pWeather->EvaluateGlobalWeather(state);
+    fPrecipitation = plMath::Clamp(state.m_fRainIntensity, 0.0f, 1.0f);
   }
 
   const plPhysicsWorldModuleInterface* pPhysics = GetWorld()->GetModuleReadOnly<plPhysicsWorldModuleInterface>();
