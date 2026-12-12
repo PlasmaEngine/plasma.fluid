@@ -17,6 +17,9 @@ public class FluidTestModule : ModuleRules
         PublicIncludePaths.Add(Path.Combine(PlasmaPackageSdk.Root, "Intermediate", "PlasmaBuild", "Generated", "Code", "UnitTests"));
         PublicIncludePaths.Add(Path.Combine(PlasmaPackageSdk.Root, "Intermediate", "PlasmaBuild", "Generated", "Code", "UnitTests", "TestFramework"));
 
+        // RendererCore headers (RenderContext.h) include the engine's shared shader headers from Data/Base.
+        PrivateIncludePaths.Add(Path.Combine(PlasmaPackageSdk.Root, "Data", "Base"));
+
         // TestFrameworkEntryPoint_Platform.h
         var platformFolder = context.Platform == TargetPlatform.Windows ? "Win"
             : context.Platform == TargetPlatform.Mac ? "OSX"

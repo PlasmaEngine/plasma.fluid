@@ -8,7 +8,7 @@
 
 struct plMsgAnimationPoseUpdated;
 
-using plFluidBodyComponentManager = plComponentManager<class plFluidBodyComponent, plBlockStorageType::Compact>;
+using plFluidBodyComponentManager = plComponentManager<class plFluidBodyComponent>;
 
 /// \brief Draws the owner into every fluid volume it overlaps: it drags smoke and flow, pushes a wake into water,
 /// presses prints into snow and, with Obstacle, blocks flow like a collider.

@@ -10,7 +10,7 @@
 struct plMsgUpdateLocalBounds;
 struct plMsgFluidImpulse;
 
-using plFluidVolumeComponentManager = plComponentManager<class plFluidVolumeComponent, plBlockStorageType::Compact>;
+using plFluidVolumeComponentManager = plComponentManager<class plFluidVolumeComponent>;
 
 /// \brief One rectangle of simulated fluid: the grid, the preset that drives the solver and the box that decides which
 /// emitters, colliders and touch sources feed it.

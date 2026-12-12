@@ -5,7 +5,7 @@
 #include <Foundation/Math/Transform.h>
 #include <FluidPlugin/FluidDeclarations.h>
 
-using plFluidColliderComponentManager = plComponentManager<class plFluidColliderComponent, plBlockStorageType::Compact>;
+using plFluidColliderComponentManager = plComponentManager<class plFluidColliderComponent>;
 
 /// \brief Blocks the fluid inside every volume whose box contains it.
 ///

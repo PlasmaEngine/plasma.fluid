@@ -4,7 +4,7 @@
 #include <Core/World/ComponentManager.h>
 #include <FluidPlugin/FluidDeclarations.h>
 
-using plFluidEmitterComponentManager = plComponentManager<class plFluidEmitterComponent, plBlockStorageType::Compact>;
+using plFluidEmitterComponentManager = plComponentManager<class plFluidEmitterComponent>;
 
 /// \brief Injects density, temperature and velocity into every fluid volume whose box contains it.
 ///

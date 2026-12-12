@@ -8,7 +8,7 @@
 struct plMsgUpdateLocalBounds;
 struct plMsgExtractRenderData;
 
-using plFluidSmokeRenderComponentManager = plComponentManager<class plFluidSmokeRenderComponent, plBlockStorageType::Compact>;
+using plFluidSmokeRenderComponentManager = plComponentManager<class plFluidSmokeRenderComponent>;
 
 /// \brief Draws the Gas plFluidVolumeComponent on the same object as volumetric smoke.
 ///
