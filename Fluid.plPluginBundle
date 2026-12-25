@@ -5,8 +5,8 @@ PluginInfo
 {
 	string %DisplayName{"Fluid"}
 	string %Category{"Rendering"}
-	string %MinEngineVersion{"0.14.1"}
-	string %MaxEngineVersion{"0.14.1"}
+	string %MinEngineVersion{"0.14.5"}
+	string %MaxEngineVersion{"0.14.5"}
 	string %Description{"Fluid Volumes: GPU smoke, shallow water and snow fields sampled by materials and particles."}
 	string %EditorPlugins{}
 	string %EditorEnginePlugins{}
