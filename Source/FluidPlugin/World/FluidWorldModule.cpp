@@ -16,6 +16,7 @@
 #include <FluidPlugin/Components/FluidColliderComponent.h>
 #include <FluidPlugin/Components/FluidEmitterComponent.h>
 #include <FluidPlugin/Components/FluidVolumeComponent.h>
+#include <FluidPlugin/Rendering/FluidStatePolicy.h>
 #include <FluidPlugin/World/FluidWorldModule.h>
 
 plCVarBool cvar_FluidTouchPhysics("Fluid.Touch.Physics", true, plCVarFlags::Default, "Dynamic physics bodies and characters inside a fluid volume disturb it without a Fluid Emitter component");
@@ -342,16 +343,7 @@ void plFluidWorldModule::UpdateVolumes(const plWorldModule::UpdateContext& conte
 
   const plWindWorldModuleInterface* pWind = GetWorld()->GetModuleReadOnly<plWindWorldModuleInterface>();
 
-  // The global rain of the weather world module (driven by the time-of-day controller); without weather every volume
-  // sees no precipitation.
-  float fPrecipitation = 0.0f;
-  if (const plWeatherWorldModule* pWeather = GetWorld()->GetModuleReadOnly<plWeatherWorldModule>())
-  {
-    plWeatherState state;
-    pWeather->EvaluateGlobalWeather(state);
-    fPrecipitation = plMath::Clamp(state.m_fRainIntensity, 0.0f, 1.0f);
-  }
-
+  const plWeatherWorldModule* pWeather = GetWorld()->GetModuleReadOnly<plWeatherWorldModule>();
   const plPhysicsWorldModuleInterface* pPhysics = GetWorld()->GetModuleReadOnly<plPhysicsWorldModuleInterface>();
 
   // Once per frame, not per volume, so every volume sees the same shapes and each body's history advances once.
@@ -467,12 +459,8 @@ void plFluidWorldModule::UpdateVolumes(const plWorldModule::UpdateContext& conte
         input.m_vWind = pWind->GetWindAt(input.m_Transform.m_vPosition);
       }
 
-      if (pVolume->m_bUseWeather)
-      {
-        // BuildInput already put the volume's own rate in. The weather component adds to it, so a volume can snow
-        // on its own in a scene that has no weather at all.
-        input.m_fPrecipitation = plMath::Clamp(input.m_fPrecipitation + fPrecipitation, 0.0f, 1.0f);
-      }
+      input.m_fPrecipitation = plFluidStatePolicy::Precipitation(settings.m_Mode.GetValue(), input.m_fPrecipitation,
+        pVolume->m_bUseWeather ? pWeather : nullptr, input.m_Transform.m_vPosition);
     }
     else
     {

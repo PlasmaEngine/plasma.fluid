@@ -8,6 +8,7 @@
 #include <Foundation/Threading/Mutex.h>
 #include <Foundation/Utilities/Stats.h>
 #include <FluidPlugin/Rendering/FluidGpuManager.h>
+#include <FluidPlugin/Rendering/FluidStatePolicy.h>
 #include <RendererCore/RenderContext/RenderContext.h>
 #include <RendererCore/RenderWorld/RenderWorld.h>
 #include <RendererCore/Shader/ShaderResource.h>
@@ -779,8 +780,7 @@ void plFluidGpuManager::Data::EnsureVolumeResources(Volume& volume, plUInt32 uiR
   stateDesc.m_uiWidth = uiResolution;
   stateDesc.m_uiHeight = uiResolution;
   stateDesc.m_Type = plGALTextureType::Texture2D;
-  // Water's surface changes by fractions of a millimetre per sub-step, which half floats would round away.
-  stateDesc.m_Format = bWater ? plGALResourceFormat::RGBAFloat : plGALResourceFormat::RGBAHalf;
+  stateDesc.m_Format = plFluidStatePolicy::FullPrecision(uiMode) ? plGALResourceFormat::RGBAFloat : plGALResourceFormat::RGBAHalf;
   stateDesc.m_bAllowShaderResourceView = true;
   stateDesc.m_bAllowUAV = true;
   stateDesc.m_ResourceAccess.m_bImmutable = false;
@@ -1321,7 +1321,6 @@ void plFluidGpuManager::Data::StepVolume(Volume& volume, World& world, plGALComm
   const plUInt32 uiRes = volume.m_uiResolution;
   const plUInt32 uiGroups = ThreadGroups(uiRes);
   const plUInt8 uiMode = volume.m_uiMode;
-  const bool bHasPressure = uiMode == plFluidMode::Gas;
   const bool bWater = uiMode == plFluidMode::Water;
 
   PL_PROFILE_AND_MARKER(pEncoder, "Fluid Volume");
@@ -1343,7 +1342,7 @@ void plFluidGpuManager::Data::StepVolume(Volume& volume, World& world, plGALComm
   const bool bAsleep = volume.m_fIdleSeconds > fSleepAfter;
 
   volume.m_Stats.m_bAsleep = bAsleep;
-  volume.m_Stats.m_uiVramBytes = uiRes * uiRes * (2 * (bWater ? 16 : 8) + (bHasPressure ? 3 * 4 : 0) + (bWater ? 2 * 8 : 0) + 4) + volume.m_uiSmokeRes * volume.m_uiSmokeRes * volume.m_uiSmokeDepth * 8;
+  volume.m_Stats.m_uiVramBytes = uiRes * uiRes * plFluidStatePolicy::GridBytesPerTexel(uiMode) + volume.m_uiSmokeRes * volume.m_uiSmokeRes * volume.m_uiSmokeDepth * 8;
 
   const bool bRunSolver = fStepTime > 0.0f && !bAsleep;
 
@@ -1457,7 +1456,7 @@ void plFluidGpuManager::Data::StepVolume(Volume& volume, World& world, plGALComm
   pConstants->SolverRainRadius = settings.m_fRainDropSize / plMath::Max(fTexelSize, 1e-6f);
 
   // Snow rates are authored per minute.
-  pConstants->SolverAccumulation = settings.m_fAccumulationRate * input.m_fPrecipitation * fStepTime / 60.0f;
+  pConstants->SolverAccumulation = plFluidStatePolicy::Snowfall(settings.m_fAccumulationRate, input.m_fPrecipitation, fStepTime);
   pConstants->SolverMaxDepth = settings.m_fMaxDepth;
   pConstants->SolverCompression = plMath::Clamp(settings.m_fCompression, 0.0f, 1.0f);
   pConstants->SolverRidge = plMath::Clamp(settings.m_fRidge, 0.0f, 1.0f);

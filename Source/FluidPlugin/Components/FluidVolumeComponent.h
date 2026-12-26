@@ -83,10 +83,9 @@ public:
   /// \brief The world's wind pushes the fluid, scaled by the preset's Wind Strength.
   bool m_bUseWind = true; // [ property ]
 
-  /// \brief The world's weather feeds the volume's precipitation input.
+  /// \brief Add snow to Snow or rain to Water, sampled at the grid centre after shelter. Gas ignores weather.
   bool m_bUseWeather = true; // [ property ]
 
-  /// \brief Seconds without any source after which the volume stops taking new input.
   /// \brief The volume's own snowfall or rainfall rate, 0 to 1. Added to the world's weather precipitation when Use
   /// Weather is on, so a volume can drive itself with no weather component in the scene.
   float m_fPrecipitation = 0.0f; // [ property ]
@@ -95,6 +94,7 @@ public:
   /// fallen. Applied when the volume is created and whenever its resolution or mode changes.
   float m_fInitialDepth = 0.0f; // [ property ]
 
+  /// \brief Seconds without any source after which the volume stops stepping.
   float m_fSleepAfter = 3.0f; // [ property ]
 
   /// \brief Beyond this camera distance the module stops gathering sources and colliders for the volume, metres.
