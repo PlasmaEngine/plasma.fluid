@@ -488,7 +488,7 @@ float3 WaterInscatter(float3 vEntry, float3 vRayDir, float fLength, float2 vScre
       float3 toLight = light.position - p;
       float distSqr = dot(toLight, toLight);
       float dist = sqrt(distSqr);
-      float attenuation = DistanceAttenuation(distSqr, GetInvSqrAttRadius(light), light.falloff);
+      float attenuation = DistanceAttenuation(distSqr, GetInvSqrAttRadius(light), GetFalloff(light));
       // A light above the water reaches the point through the water between it and the surface only.
       float waterPath = light.position.z > fRestHeight ? dist * saturate(depth / max(light.position.z - p.z, 1e-3)) : dist;
       incoming += GetLightColor(light) * GetIntensity(light) * attenuation * exp(-sigmaT * waterPath) * WaterPhase(dot(toLight / max(dist, 1e-4), vRayDir), g);
