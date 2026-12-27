@@ -305,6 +305,9 @@ VS_OUT main(VS_IN Input)
 
 #include <Shaders/Materials/MaterialPixelShader.h>
 #include <Shaders/Common/Lighting.h>
+#if defined(PL_HAS_BAKED_LIGHT_VOLUME)
+#  include <Shaders/Pipeline/GI/BakedLightVolume.hlsli>
+#endif
 #include <Shaders/Fluid/FluidSample.h>
 #include <Shaders/Materials/Fluid/FluidWaterSurface.h>
 
@@ -447,7 +450,11 @@ float3 WaterInscatter(float3 vEntry, float3 vRayDir, float fLength, float2 vScre
   float sunPhase = WaterPhase(dot(sunTravel, -vRayDir), g);
 
   // The sky from above, as radiance spread over the upper half of the sphere.
-  float3 skyLight = EvaluateAmbientCube(SkyIrradianceTexture, SkyIrradianceIndex, float3(0, 0, 1)).rgb * 0.5;
+  float3 skyLight = EvaluateAmbientCube(SkyIrradianceTexture, SkyIrradianceIndex, float3(0, 0, 1)).rgb;
+#if defined(PL_HAS_BAKED_LIGHT_VOLUME)
+  skyLight = SampleBakedLightOrSky(vEntry, float3(0, 0, 1), skyLight, skyLight, 1.0f);
+#endif
+  skyLight *= 0.5;
 
   // The point lights whose range reaches the ray.
   uint lights[WATER_VOLUME_LIGHTS];
